@@ -477,10 +477,17 @@ void KumirRunPlugin::createPluginSpec()
 
 void KumirRunPlugin::terminateAndWaitForStopped()
 {
+#ifdef EMSCRIPTEN
+	terminate();
+	if (pRun_->hasMoreInstructions()) {
+		pRun_->stop();
+	}
+#else
 	if (pRun_->isRunning()) {
 		terminate();
 	}
 	pRun_->wait();
+#endif
 #ifdef Q_OS_LINUX
 	bool gui = (qobject_cast<QApplication*>(qApp) != 0);
 	if (gui) {
