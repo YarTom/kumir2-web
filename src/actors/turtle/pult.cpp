@@ -172,6 +172,7 @@ void OvenTimer::draw(QPainter *painter)
 
 
 
+#ifndef KUMIR2_STATIC_PLUGINS
 linkLight::linkLight(QWidget *parent): QWidget(parent)
 {
 	posX = 1;
@@ -223,6 +224,7 @@ void linkLight::paintEvent(QPaintEvent *event)
 
 
 };
+#endif
 
 
 

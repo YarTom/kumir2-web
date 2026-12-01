@@ -99,6 +99,9 @@ static void LoggerMessageOutput(QtMsgType type, const QMessageLogContext &, cons
 {
 #endif
 	ExtensionSystem::Logger *logger = ExtensionSystem::Logger::instance();
+#ifdef EMSCRIPTEN
+	fprintf(stderr, "[QT] %s\n", msg.toUtf8().constData());
+#endif
 	switch (type) {
 	case QtDebugMsg:
 		logger->debug(msg);
@@ -145,11 +148,15 @@ static void ConsoleMessageOutput(QtMsgType type, const QMessageLogContext &, con
 
 static void showErrorMessage(const QString &text)
 {
+#ifdef EMSCRIPTEN
+	fprintf(stderr, "Kumir2 Launcher Error: %s\n", qPrintable(text));
+#else
 	if (guiMode) {
 		QMessageBox::critical(0, "Kumir 2 Launcher", text);
 	} else {
 		fprintf(stderr, "%s\n", qPrintable(text));
 	}
+#endif
 }
 
 static QString getLanguage()
@@ -474,6 +481,11 @@ int main(int argc, char **argv)
 	qApp->addLibraryPath(resolvePath(KUMIR2_LIBS_DIR));
 	qApp->addLibraryPath(resolvePath(KUMIR2_PLUGINS_DIR));
 
+#ifdef KUMIR2_STATIC_PLUGINS
+	extern void kumir2RegisterStaticPlugins();
+	kumir2RegisterStaticPlugins();
+#endif
+
 	QString gitHash = QString::fromLatin1(GIT_HASH);
 	QString gitTag = QString::fromLatin1(GIT_TAG);
 	QString gitBranch = QString::fromLatin1(GIT_BRANCH);
@@ -486,7 +498,7 @@ int main(int argc, char **argv)
 	bool customInfo = setup_custom_vendor_information();
 	Q_UNUSED(customInfo);
 
-#ifdef SPLASHSCREEN
+#if defined(SPLASHSCREEN) && !defined(EMSCRIPTEN)
 	QSplashScreen *splashScreen = 0;
 	if (guiMode && !helpMode && !versionMode) {
 		QString imgPath = ":/kumir2-launcher/" + QString::fromLatin1(SPLASHSCREEN);

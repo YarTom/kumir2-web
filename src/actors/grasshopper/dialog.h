@@ -17,13 +17,13 @@
 
 #include "ui_dialog.h"
 
-class Dialog : public QDialog, Ui::Dialog
+class GrasshopperDialog : public QDialog, Ui::Dialog
 {
 	Q_OBJECT
 
 public:
-	Dialog(QWidget *parent = 0, Qt::WindowFlags fl = 0);
-	~Dialog();
+	GrasshopperDialog(QWidget *parent = 0, Qt::WindowFlags fl = 0);
+	~GrasshopperDialog();
 
 	int ASize() const;
 	int BSize() const;

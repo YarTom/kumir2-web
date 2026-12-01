@@ -807,7 +807,7 @@ void KumirRunPlugin::timerEvent(QTimerEvent *event)
 	}
 	connect(pRun_, SIGNAL(finished()),
 		this, SLOT(checkForErrorInConsole()));
-	pRun_->start();
+	pRun_->startExecution();
 }
 
 void KumirRunPlugin::checkForErrorInConsole()
@@ -830,7 +830,7 @@ void KumirRunPlugin::start()
 		pRun_->vm->setConsoleOutputBuffer(simulatedOutputBuffer_ ? simulatedOutputBuffer_ : defaultOutputBuffer_);
 		if (!ExtensionSystem::PluginManager::instance()->isGuiRequired()) {
 			pRun_->reset();
-			pRun_->start();
+			pRun_->startExecution();
 			pRun_->wait();
 			checkForErrorInConsole();
 			stop();

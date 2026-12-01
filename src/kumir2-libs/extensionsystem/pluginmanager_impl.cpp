@@ -1,5 +1,6 @@
 #include "pluginmanager_impl.h"
 #include <QPluginLoader>
+#include <QRegExp>
 #include <QDebug>
 
 #if defined(Q_OS_WIN32)
@@ -183,6 +184,25 @@ QString PluginManagerImpl::loadPlugin(PluginSpec spec, const QList<PluginSpec> &
 
 	spec.libraryFileName = libraryPath.toUtf8();
 
+#ifdef EMSCRIPTEN
+	KPlugin *plugin = nullptr;
+	Q_FOREACH (KPlugin *sp, staticPlugins) {
+		sp->createPluginSpec();
+		if (sp->pluginSpec().name == spec.name) {
+			plugin = sp;
+			break;
+		}
+	}
+	if (!plugin) {
+		return QString("Can't find static plugin %1").arg(QString::fromLatin1(spec.name));
+	}
+	plugin->_pluginSpec.arguments = spec.arguments;
+	plugin->_pluginSpec.main = spec.main;
+	plugin->_state = KPlugin::Loaded;
+	plugin->_settings = SettingsPtr(new Settings(QString::fromLatin1(spec.name)));
+	objects.append(plugin);
+	return "";
+#else
 	QPluginLoader loader(spec.libraryFileName);
 	if (!loader.load()) {
 		return QString("Can't load module %1: %2")
@@ -202,6 +222,7 @@ QString PluginManagerImpl::loadPlugin(PluginSpec spec, const QList<PluginSpec> &
 	plugin->_settings = SettingsPtr(new Settings(QString::fromLatin1(spec.name)));
 	objects.append(plugin);
 	return "";
+#endif
 }
 
 QString PluginManagerImpl::initializePlugin(KPlugin *entryPoint)
@@ -305,6 +326,21 @@ QString PluginManagerImpl::parsePluginsRequest(const QByteArray &templ, QList<Pl
 			if (p.main) {
 				return "Entry point defined for masked by * name in plugins template";
 			}
+#ifdef EMSCRIPTEN
+			it = stdPlugins.erase(it);
+			QRegExp rx(QString::fromLatin1(p.name), Qt::CaseSensitive, QRegExp::Wildcard);
+			Q_FOREACH (KPlugin *sp, staticPlugins) {
+				sp->createPluginSpec();
+				const QByteArray pluginName = sp->pluginSpec().name;
+				if (rx.exactMatch(QString::fromLatin1(pluginName))) {
+					PluginSpec pp;
+					pp.name = pluginName;
+					pp.arguments = p.arguments;
+					pp.main = false;
+					stdPlugins.insert(it, pp);
+				}
+			}
+#else
 			QDir dir(path);
 			QStringList entries = dir.entryList(QStringList() <<
 					LIB_PREFIX + p.name + LIB_SUFFIX,
@@ -321,6 +357,7 @@ QString PluginManagerImpl::parsePluginsRequest(const QByteArray &templ, QList<Pl
 				pp.main = false;
 				stdPlugins.insert(it, pp);
 			}
+#endif
 		} else {
 			++it;
 		}

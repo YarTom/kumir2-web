@@ -10,6 +10,7 @@ namespace ExtensionSystem
 
 struct PluginManagerImpl {
 	QList<KPlugin *> objects;
+	QList<KPlugin *> staticPlugins;
 	QString path;
 	QString sharePath;
 

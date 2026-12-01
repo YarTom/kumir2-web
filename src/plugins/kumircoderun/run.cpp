@@ -8,6 +8,7 @@
 #include "util.h"
 
 #include <QCoreApplication>
+#include <QTimer>
 
 extern "C" {
 #include <stdlib.h>
@@ -81,7 +82,7 @@ void Run::runStepOver()
 	breakHitFlag_ = false;
 	_runMode = Shared::RunInterface::RM_StepOver;
 	vm->setNextCallStepOver();
-	start();
+	startExecution();
 }
 
 void Run::runStepIn()
@@ -90,7 +91,7 @@ void Run::runStepIn()
 	breakHitFlag_ = false;
 	_runMode = Shared::RunInterface::RM_StepIn;
 	vm->setNextCallInto();
-	start();
+	startExecution();
 }
 
 void Run::runToEnd()
@@ -102,7 +103,7 @@ void Run::runToEnd()
 	emit lineChanged(-1, 0u, 0u);
 	_runMode = Shared::RunInterface::RM_StepOut;
 	vm->setNextCallToEndOfContext();
-	start();
+	startExecution();
 }
 
 void Run::runBlind()
@@ -113,7 +114,7 @@ void Run::runBlind()
 	_runMode = Shared::RunInterface::RM_ToEnd;
 	vm->setDebugOff(true);
 	vm->setNextCallToEnd();
-	start();
+	startExecution();
 }
 
 void Run::runContinuous()
@@ -123,7 +124,19 @@ void Run::runContinuous()
 	breakHitFlag_ = false;
 	ignoreLineChangeFlag_ = false;
 	vm->setNextCallToEnd();
+	startExecution();
+}
+
+void Run::startExecution()
+{
+#ifdef EMSCRIPTEN
+	QTimer::singleShot(0, this, [this]() {
+		run();
+		emit userTerminated();
+	});
+#else
 	start();
+#endif
 }
 
 void Run::runInCurrentThread()
@@ -348,6 +361,12 @@ void Run::run()
 			break;
 		}
 		vm->evaluateNextInstruction();
+#ifdef EMSCRIPTEN
+		static int stepCounter = 0;
+		if (++stepCounter % 100 == 0) {
+			QCoreApplication::processEvents();
+		}
+#endif
 		if (vm->error().length() > 0 && !stoppingFlag_) {
 			int lineNo = vm->effectiveLineNo();
 			std::pair<quint32, quint32> colNo =

@@ -22,6 +22,7 @@
 #define TEXT_STEP 14
 
 
+#ifndef KUMIR2_STATIC_PLUGINS
 linkLight::linkLight(QWidget *parent): QWidget(parent)
 {
 	posX = 1;
@@ -70,6 +71,7 @@ void linkLight::paintEvent(QPaintEvent *event)
 	painter.setBrush(brush);
 	painter.drawEllipse(rectangle2);
 }
+#endif
 
 
 GrasshopperPult::GrasshopperPult(

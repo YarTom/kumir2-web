@@ -67,7 +67,7 @@ class Plugin :
 	friend class MessageReceiver;
 	friend class MainWindow;
 	Q_OBJECT
-#if QT_VERSION >= 0x050000
+#if QT_VERSION >= 0x050000 && !defined(KUMIR2_STATIC_PLUGINS)
 	Q_PLUGIN_METADATA(IID "kumir2.CoreGUI")
 #endif
 	Q_INTERFACES(Shared::GuiInterface)

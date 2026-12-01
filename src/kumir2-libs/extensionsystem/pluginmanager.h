@@ -22,6 +22,9 @@ public:
 	/** Set path to search plugins */
 	void setPluginPath(const QString &path);
 
+	/** Register a statically linked plugin instance (e.g. for WebAssembly) */
+	void registerStaticPlugin(KPlugin *plugin);
+
 	/** Set path to search settings etc. */
 	void setSharePath(const QString &path);
 

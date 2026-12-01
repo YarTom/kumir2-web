@@ -127,6 +127,7 @@ public slots:
 	void runToEnd();
 	void runBlind();
 	void runContinuous();
+	void startExecution();
 	void runInCurrentThread();
 
 	bool noticeOnLineChanged(int lineNo, uint32_t colStart, uint32_t colEnd);

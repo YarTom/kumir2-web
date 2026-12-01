@@ -26,7 +26,7 @@ class KumirRunPlugin :
 	public Shared::RunInterface
 {
 	Q_OBJECT
-#if QT_VERSION >= 0x050000
+#if QT_VERSION >= 0x050000 && !defined(KUMIR2_STATIC_PLUGINS)
 	Q_PLUGIN_METADATA(IID "kumir2.KumirCodeRun")
 #endif
 	Q_INTERFACES(Shared::RunInterface)

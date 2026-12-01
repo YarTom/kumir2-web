@@ -891,8 +891,12 @@ bool Plugin::showWorkspaceChooseDialog()
 
 void Plugin::start()
 {
+#ifdef EMSCRIPTEN
+	bool showDialogOnStartup = false;
+#else
 	bool showDialogOnStartup = ! ExtensionSystem::PluginManager::instance()->globalSettings()
 		->value(ExtensionSystem::PluginManager::SkipChooseWorkspaceKey, false).toBool();
+#endif
 	if (showDialogOnStartup) {
 		// Prevent quit between choose dialog closed and main window shown
 		qApp->setQuitOnLastWindowClosed(false);

@@ -54,7 +54,13 @@ set(KUMIR2_CXXFLAGS_RelWithDebInfo "-g1 -O2 -UNDEBUG -UQT_NO_DEBUG")
 set(KUMIR2_CXXFLAGS_Debug "-g -O1")
 
 # Linkage flags
-if(KUMIR2_ROOT)
+if(EMSCRIPTEN)
+    add_definitions(-DKUMIR2_STATIC_PLUGINS)
+    set(KUMIR2_LIBRARY_LINKER_FLAGS "")
+    set(KUMIR2_PLUGIN_LINKER_FLAGS "")
+    set(KUMIR2_LAUNCHER_LINKER_FLAGS "--bind -s ALLOW_MEMORY_GROWTH=1 -s \"EXTRA_EXPORTED_RUNTIME_METHODS=['UTF16ToString','stringToUTF16']\"")
+    set(KUMIR2_TOOL_LINKER_FLAGS "--bind -s ALLOW_MEMORY_GROWTH=1 -s \"EXTRA_EXPORTED_RUNTIME_METHODS=['UTF16ToString','stringToUTF16']\"")
+elseif(KUMIR2_ROOT)
     set(KUMIR2_LIBRARY_LINKER_FLAGS "-L${KUMIR2_ROOT}/${KUMIR2_LIBS_DIR} -Wl,--no-undefined -Wl,--enable-new-dtags")
     set(KUMIR2_PLUGIN_LINKER_FLAGS "-L${KUMIR2_ROOT}/${KUMIR2_LIBS_DIR} -Wl,--no-undefined -Wl,--enable-new-dtags -Wl,-rpath,'${KUMIR2_ROOT}/${KUMIR2_LIBS_DIR}'")
     set(KUMIR2_LAUNCHER_LINKER_FLAGS "-L${KUMIR2_ROOT}/${KUMIR2_LIBS_DIR} -Wl,--enable-new-dtags -Wl,-rpath,'${KUMIR2_ROOT}/${KUMIR2_LIBS_DIR}'")
@@ -67,7 +73,7 @@ else()
 endif()
 
 # CLang-specific compatibility options
-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang" AND NOT EMSCRIPTEN)
     list(APPEND KUMIR2_CXXFLAGS "-stdlib=libstdc++")
     list(APPEND KUMIR2_LIBRARY_LINKER_FLAGS "-lstdc++ -lm")
     list(APPEND KUMIR2_PLUGIN_LINKER_FLAGS "-lstdc++ -lm")

@@ -123,6 +123,13 @@ void PluginManager::setPluginPath(const QString &path)
 #endif
 }
 
+void PluginManager::registerStaticPlugin(KPlugin *plugin)
+{
+	if (plugin && !pImpl_->staticPlugins.contains(plugin)) {
+		pImpl_->staticPlugins.append(plugin);
+	}
+}
+
 void PluginManager::setSharePath(const QString &path)
 {
 	pImpl_->sharePath = path;

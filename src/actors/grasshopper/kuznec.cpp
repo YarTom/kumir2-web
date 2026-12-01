@@ -878,7 +878,7 @@ void KumKuznec::ClearPicture(void)
 {
 	HideCoord();
 
-	Dialog *newZdialog = new Dialog(MV);
+	GrasshopperDialog *newZdialog = new GrasshopperDialog(MV);
 
 	newZdialog->setSizes(Fstep, Bstep);
 

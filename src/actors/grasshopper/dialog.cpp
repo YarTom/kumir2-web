@@ -13,7 +13,7 @@
 #include "dialog.h"
 #include <QDebug>
 
-Dialog::Dialog(QWidget *parent, Qt::WindowFlags fl): QDialog(parent, fl), Ui::Dialog()
+GrasshopperDialog::GrasshopperDialog(QWidget *parent, Qt::WindowFlags fl): QDialog(parent, fl), Ui::Dialog()
 {
 	setupUi(this);
 	connect(BaseA, SIGNAL(valueChanged(int)), this, SLOT(setMax()));
@@ -24,9 +24,9 @@ Dialog::Dialog(QWidget *parent, Qt::WindowFlags fl): QDialog(parent, fl), Ui::Di
 	translateButtons();
 }
 
-Dialog::~Dialog() {}
+GrasshopperDialog::~GrasshopperDialog() {}
 
-void Dialog::setMax()
+void GrasshopperDialog::setMax()
 {
 	int max = BaseA->value();
 	if (BaseB->value() > max) {
@@ -34,7 +34,7 @@ void Dialog::setMax()
 	}
 }
 
-void Dialog::addFlag()
+void GrasshopperDialog::addFlag()
 {
 	QList<QListWidgetItem *> flags = listWidget->findItems(NeedA->cleanText(), Qt::MatchExactly);
 	if (flags.count() > 0) {
@@ -43,12 +43,12 @@ void Dialog::addFlag()
 	listWidget->addItem(NeedA->cleanText());
 }
 
-void Dialog::enableDelete()
+void GrasshopperDialog::enableDelete()
 {
 	pushButton_2->setEnabled(true);
 }
 
-void Dialog::removeFlag()
+void GrasshopperDialog::removeFlag()
 {
 	QList<QListWidgetItem *>  selectedItems = listWidget->selectedItems();
 	qDebug() << "Item Count" << selectedItems.count();
@@ -61,28 +61,28 @@ void Dialog::removeFlag()
 }
 
 
-int Dialog::ASize() const
+int GrasshopperDialog::ASize() const
 {
 	return BaseA->value();
 }
 
-int Dialog::BSize() const
+int GrasshopperDialog::BSize() const
 {
 	return BaseB->value();
 }
 
-int Dialog::ANeed() const
+int GrasshopperDialog::ANeed() const
 {
 	return NeedA->value();
 }
 
-void Dialog::setSizes(int A, int B)
+void GrasshopperDialog::setSizes(int A, int B)
 {
 	BaseA->setValue(A);
 	BaseB->setValue(B);
 }
 
-int Dialog::getStart() const
+int GrasshopperDialog::getStart() const
 {
 	if (!taskNeeded->isChecked()) {
 		return 0;
@@ -90,7 +90,7 @@ int Dialog::getStart() const
 	return StartPos->value();
 }
 
-QList<int> Dialog::getFlags()
+QList<int> GrasshopperDialog::getFlags()
 {
 	QList<int> toRet;
 	if (!taskNeeded->isChecked()) {
@@ -102,7 +102,7 @@ QList<int> Dialog::getFlags()
 	return toRet;
 }
 
-int Dialog::getLeftBorder() const
+int GrasshopperDialog::getLeftBorder() const
 {
 	if (!taskNeeded->isChecked()) {
 		return 0;
@@ -110,7 +110,7 @@ int Dialog::getLeftBorder() const
 	return spinBox->value();
 }
 
-int Dialog::getRightBorder() const
+int GrasshopperDialog::getRightBorder() const
 {
 	if (!taskNeeded->isChecked()) {
 		return 0;
@@ -118,22 +118,22 @@ int Dialog::getRightBorder() const
 	return spinBox_2->value();
 }
 
-void Dialog::setLeftBorder(int pos)
+void GrasshopperDialog::setLeftBorder(int pos)
 {
 	spinBox->setValue(pos);
 }
 
-void Dialog::setRightBorder(int pos)
+void GrasshopperDialog::setRightBorder(int pos)
 {
 	spinBox_2->setValue(pos);
 }
 
-void Dialog::setStart(int pos)
+void GrasshopperDialog::setStart(int pos)
 {
 	StartPos->setValue(pos);
 }
 
-void Dialog::setFlags(QList<int> flags)
+void GrasshopperDialog::setFlags(QList<int> flags)
 {
 	listWidget->clear();
 	for (int i = 0; i < flags.count(); i++) {
@@ -141,12 +141,12 @@ void Dialog::setFlags(QList<int> flags)
 	}
 }
 
-bool Dialog::borders() const
+bool GrasshopperDialog::borders() const
 {
 	return Borders->isChecked();
 }
 
-void Dialog::setBordersChB(bool brd)
+void GrasshopperDialog::setBordersChB(bool brd)
 {
 	Borders->setChecked(brd);
 	if (!brd) {
@@ -156,12 +156,12 @@ void Dialog::setBordersChB(bool brd)
 	spinBox_2->setEnabled(true);
 }
 
-bool Dialog::isTaskNeeded() const
+bool GrasshopperDialog::isTaskNeeded() const
 {
 	return taskNeeded->isChecked();
 }
 
-void Dialog::setTaskNeeded(bool task)
+void GrasshopperDialog::setTaskNeeded(bool task)
 {
 	taskNeeded->setChecked(task);
 	if (!task) {
@@ -172,7 +172,7 @@ void Dialog::setTaskNeeded(bool task)
 	//qDebug() << "frame_3->ENABLED!";
 }
 
-void Dialog::translateButtons()
+void GrasshopperDialog::translateButtons()
 {
 	QList<QAbstractButton *>btns = buttonBox->buttons();
 	for (int i = 0; i < btns.count(); i++) {
